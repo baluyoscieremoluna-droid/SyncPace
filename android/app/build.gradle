@@ -8,6 +8,12 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("key.properties")
+
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
 android {
     namespace "com.example.syncpace_couchbaselite"
     compileSdk = flutter.compileSdkVersion
@@ -27,6 +33,12 @@ android {
         main.java.srcDirs += 'src/main/kotlin'
     }
 
+    packaging {
+        jniLibs {
+            excludes += ["**/libCouchbaseLiteVectorSearch.so"]
+        }
+    }
+
     defaultConfig {
         applicationId "com.example.syncpace_couchbaselite"
         minSdk = flutter.minSdkVersion
@@ -35,9 +47,18 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        release {
+            keyAlias keystoreProperties['keyAlias']
+            keyPassword keystoreProperties['keyPassword']
+            storeFile file(keystoreProperties['storeFile'])
+            storePassword keystoreProperties['storePassword']
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
 }

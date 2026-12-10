@@ -5,7 +5,9 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   cbl_flutter_ee
   firebase_core
+  cloud_firestore
   firebase_auth
+  flutter_secure_storage_windows
   flutter_timezone
 )
 

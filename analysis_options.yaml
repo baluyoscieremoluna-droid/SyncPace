@@ -9,7 +9,12 @@
 # packages, and plugins designed to encourage good coding practices.
 analyzer:
   exclude:
+    - _source_backups/**
     - build/**
+    - backups/**
+    - lib/**_before_*.dart
+    - lib/**_backup_*.dart
+    - lib/**_preview_import_fix_*.dart
     - android/**
     - ios/**
     - web/**

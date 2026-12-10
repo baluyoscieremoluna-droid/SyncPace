@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   cbl_flutter_ee
+  flutter_secure_storage_linux
   flutter_timezone
 )
 

@@ -9,6 +9,8 @@ environment:
   sdk: '>=3.0.6 <4.0.0'
 
 dependencies:
+  file_picker: ^13.6.0
+  path_provider: ^2.1.5
   flutter:
     sdk: flutter
 
@@ -34,11 +36,16 @@ dependencies:
   # Device timezone detection
   flutter_timezone: ^4.1.1
 
-  # Material UI
+  # Material UI and typography
   material_ui: ^1.11.1
+  google_fonts: ^6.2.1
+
+  # Firebase
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
   firebase_messaging: ^17.1.0
+  flutter_secure_storage: 11.2.0
+  cloud_firestore: 7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -52,11 +59,21 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # SyncPace launcher artwork
+  assets:
+    - assets/syncpace_icon_APPROVAL.png
+    - assets/syncpace_icon_foreground.png
+    - assets/syncpace_forest_background.png
+
 # SyncPace Mint Green App Icon
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/syncpace_icon.png"
+  windows:
+    generate: true
+    image_path: "assets/syncpace_icon_APPROVAL_v3.png"
+    icon_size: 256
+  image_path: "assets/syncpace_icon_APPROVAL_v3.png"
   min_sdk_android: 21
-  adaptive_icon_background: "#A8E6CF"
-  adaptive_icon_foreground: "assets/syncpace_icon.png"
+  adaptive_icon_background: "assets/syncpace_forest_background.png"
+  adaptive_icon_foreground: "assets/syncpace_adaptive_foreground.png"

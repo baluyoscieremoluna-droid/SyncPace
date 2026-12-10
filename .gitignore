@@ -45,3 +45,7 @@ app.*.map.json
 
 build/
 android/app/google-services.json
+# Android signing credentials
+/android/key.properties
+*.jks
+*.keystore
