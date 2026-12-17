@@ -9,6 +9,17 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models.dart';
 import '../services/notification_service.dart';
+import '../services/firestore_security_alert_service.dart';
+
+class SecurityIncidentSyncException implements Exception {
+  SecurityIncidentSyncException(this.localIncidentId);
+
+  final String localIncidentId;
+
+  @override
+  String toString() =>
+      'The report was saved locally but could not be sent to the administrator.';
+}
 
 class DbService {
   DbService._();
@@ -2151,7 +2162,7 @@ class DbService {
     }
   }
 
-  Future<void> reportSecurityIncident({
+  Future<String> reportSecurityIncident({
     required String uid,
     required String firebaseUid,
     required String category,
@@ -2165,17 +2176,22 @@ class DbService {
     }
 
     await _requireCurrentAccountOwner(uid);
+
     if (!securityIncidentCategories.contains(category)) {
       throw ArgumentError('Invalid incident category.');
     }
+
     final cleanDescription = description
         .replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '')
         .trim();
+
     if (cleanDescription.isEmpty || cleanDescription.length > 1000) {
       throw ArgumentError('Invalid incident description.');
     }
+
     final id =
         'security_incident::$uid::${DateTime.now().microsecondsSinceEpoch}';
+
     await _put(id, {
       'type': 'security_incident',
       'uid': uid,
@@ -2185,6 +2201,7 @@ class DbService {
       'status': 'open',
       'createdAt': DateTime.now().millisecondsSinceEpoch,
     });
+
     await recordAuditEvent(
       event: 'security_incident_reported',
       result: 'success',
@@ -2192,6 +2209,16 @@ class DbService {
       firebaseUid: firebaseUid,
       metadata: {'category': category, 'incidentId': id},
     );
+
+    try {
+      return await FirestoreSecurityAlertService.instance.submitIncident(
+        localIncidentId: id,
+        category: category,
+        description: cleanDescription,
+      );
+    } catch (_) {
+      throw SecurityIncidentSyncException(id);
+    }
   }
 
   Future<List<Json>> securityIncidentsOnce({required String uid}) async {

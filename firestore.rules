@@ -52,6 +52,78 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    match /security_alerts/{alertId} {
+      function isVerifiedUser() {
+        return request.auth != null
+          && request.auth.token.email_verified == true;
+      }
+
+      function isVerifiedAdmin() {
+        return isVerifiedUser()
+          && request.auth.token.role == "admin";
+      }
+
+      function validCategory() {
+        return request.resource.data.category in [
+          'Someone used my account',
+          'Lost or stolen device',
+          'Suspicious message or link',
+          'Unexpected account or data change',
+          'Other security concern'
+        ];
+      }
+
+      allow create: if isVerifiedUser()
+        && request.resource.data.keys().hasAll([
+          'firebaseUid',
+          'category',
+          'description',
+          'status',
+          'createdAt',
+          'localIncidentId'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'firebaseUid',
+          'category',
+          'description',
+          'status',
+          'createdAt',
+          'localIncidentId'
+        ])
+        && request.resource.data.firebaseUid == request.auth.uid
+        && validCategory()
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 1000
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.localIncidentId is string
+        && request.resource.data.localIncidentId.size() <= 256
+        && request.resource.data.localIncidentId.matches('security_incident::.*');
+
+      allow read: if isVerifiedAdmin()
+        || (
+          isVerifiedUser()
+          && resource.data.firebaseUid == request.auth.uid
+        );
+
+      allow update: if isVerifiedAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            'status',
+            'reviewedByFirebaseUid',
+            'reviewedAt'
+          ])
+        && request.resource.data.status in [
+          'open',
+          'investigating',
+          'closed'
+        ]
+        && request.resource.data.reviewedByFirebaseUid == request.auth.uid
+        && request.resource.data.reviewedAt == request.time;
+
+      allow delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

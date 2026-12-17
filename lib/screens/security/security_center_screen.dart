@@ -37,8 +37,17 @@ class _SecurityCenterScreenState extends State<SecurityCenterScreen> {
       );
       _description.clear();
       if (mounted) _message('Your security concern was submitted.');
+    } on SecurityIncidentSyncException {
+      _description.clear();
+      if (mounted) {
+        _message(
+          'Your report was saved on this device, but could not reach the administrator. Please try again later.',
+        );
+      }
     } catch (_) {
-      if (mounted) _message('We could not submit your report. Please try again.');
+      if (mounted) {
+        _message('We could not save your report. Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -60,17 +69,20 @@ class _SecurityCenterScreenState extends State<SecurityCenterScreen> {
           const SizedBox(height: 8),
           ...SyncPaceSecurityPolicy.notices.map((notice) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.verified_user_outlined, size: 18),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(notice)),
-                ]),
+                child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.verified_user_outlined, size: 18),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(notice)),
+                    ]),
               )),
           const Divider(height: 32),
           Text('Report a security concern',
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          const Text('Do not include passwords, verification codes, or private study content.'),
+          const Text(
+              'Do not include passwords, verification codes, or private study content.'),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             value: _category,
@@ -78,7 +90,9 @@ class _SecurityCenterScreenState extends State<SecurityCenterScreen> {
             items: DbService.securityIncidentCategories
                 .map((item) => DropdownMenuItem(value: item, child: Text(item)))
                 .toList(),
-            onChanged: _sending ? null : (value) => setState(() => _category = value ?? _category),
+            onChanged: _sending
+                ? null
+                : (value) => setState(() => _category = value ?? _category),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -98,7 +112,8 @@ class _SecurityCenterScreenState extends State<SecurityCenterScreen> {
             label: Text(_sending ? 'Submitting...' : 'Submit report'),
           ),
           const SizedBox(height: 24),
-          Text('My submitted reports', style: Theme.of(context).textTheme.titleLarge),
+          Text('My submitted reports',
+              style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           FutureBuilder<List<Map<String, Object?>>>(
             future: DbService.instance.securityIncidentsOnce(uid: appState.uid),
@@ -106,17 +121,25 @@ class _SecurityCenterScreenState extends State<SecurityCenterScreen> {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               }
-              if (snapshot.hasError) return const Text('Reports could not be loaded.');
+              if (snapshot.hasError)
+                return const Text('Reports could not be loaded.');
               final reports = snapshot.data ?? const [];
-              if (reports.isEmpty) return const Text('You have not submitted any reports.');
-              return Column(children: reports.map((report) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.flag_outlined),
-                  title: Text((report['category'] ?? 'Security concern').toString()),
-                  subtitle: Text('Status: ${(report['status'] ?? 'open').toString()}'),
-                  trailing: Text(_date(report['createdAt'])),
-                ),
-              )).toList());
+              if (reports.isEmpty)
+                return const Text('You have not submitted any reports.');
+              return Column(
+                  children: reports
+                      .map((report) => Card(
+                            child: ListTile(
+                              leading: const Icon(Icons.flag_outlined),
+                              title: Text(
+                                  (report['category'] ?? 'Security concern')
+                                      .toString()),
+                              subtitle: Text(
+                                  'Status: ${(report['status'] ?? 'open').toString()}'),
+                              trailing: Text(_date(report['createdAt'])),
+                            ),
+                          ))
+                      .toList());
             },
           ),
         ],
